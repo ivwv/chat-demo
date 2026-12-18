@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { isReasoningEffort, type ReasoningEffort } from './api/types.js'
 import type { TtsVoice } from './api/speech.js'
 import { normalizeLocation, type UserLocation } from './location.js'
 
@@ -19,6 +20,8 @@ type Settings = {
   promptId: string
   thinking: boolean
   search: boolean
+  /** 标准 reasoning_effort 取值；null 表示不发送该字段，与深度思考开关相互独立 */
+  reasoningEffort: ReasoningEffort | null
   siderCollapsed: boolean
   /** AI 会话命名使用的模型（`providerId::modelId`）；空串表示跟随当前模型 */
   titleModelKey: string
@@ -35,6 +38,7 @@ const KEYS = {
   promptId: 'chat-demo:prompt',
   thinking: 'chat-demo:thinking',
   search: 'chat-demo:search',
+  reasoningEffort: 'chat-demo:reasoning-effort',
   siderCollapsed: 'chat-demo:sider-collapsed',
   titleModelKey: 'chat-demo:title-model',
   forceVision: 'chat-demo:force-vision',
@@ -97,6 +101,12 @@ const initialThemePreference = (): ThemePreference => {
 /** 未保存过时使用服务端默认音色 stella（海星） */
 const initialTtsVoice = (): TtsVoice => (read(KEYS.ttsVoice) === 'tide' ? 'tide' : 'stella')
 
+/** 未选择时不发送 reasoning_effort */
+const initialReasoningEffort = (): ReasoningEffort | null => {
+  const saved = read(KEYS.reasoningEffort)
+  return isReasoningEffort(saved) ? saved : null
+}
+
 export const useSettings = create<Settings>(() => ({
   locale: initialLocale(),
   location: initialLocation(),
@@ -106,6 +116,7 @@ export const useSettings = create<Settings>(() => ({
   promptId: read(KEYS.promptId) ?? '',
   thinking: read(KEYS.thinking) === 'true',
   search: read(KEYS.search) === 'true',
+  reasoningEffort: initialReasoningEffort(),
   siderCollapsed: read(KEYS.siderCollapsed) === 'true',
   titleModelKey: read(KEYS.titleModelKey) ?? '',
   forceVision: read(KEYS.forceVision) === 'true',
@@ -151,6 +162,11 @@ export const setThinking = (thinking: boolean) => {
 export const setSearch = (search: boolean) => {
   write(KEYS.search, String(search))
   useSettings.setState({ search })
+}
+
+export const setReasoningEffort = (reasoningEffort: ReasoningEffort | null) => {
+  write(KEYS.reasoningEffort, reasoningEffort)
+  useSettings.setState({ reasoningEffort })
 }
 
 export const setSiderCollapsed = (siderCollapsed: boolean) => {

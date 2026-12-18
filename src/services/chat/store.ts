@@ -305,7 +305,7 @@ export const bindChatPersistence = () => {
  * 重新生成也跟随当前选择，用户切换模型后立即生效，不会继续用旧模型请求。
  */
 const createReply = (): AssistantMessage => {
-  const { thinking, search } = useSettings.getState();
+  const { thinking, search, reasoningEffort } = useSettings.getState();
   const selection = getActiveSelection();
   const capabilities = selection ? getModelCapabilities(selection.provider, selection.model) : null;
   return {
@@ -316,6 +316,7 @@ const createReply = (): AssistantMessage => {
     providerId: selection?.provider.id,
     thinking: thinking && capabilities?.thinking === true,
     search: search && capabilities?.search === true,
+    ...(reasoningEffort ? { reasoningEffort } : {}),
     prefix: true,
     status: "pending",
     blocks: [],
@@ -1302,6 +1303,7 @@ const streamReply = async (sessionId: string, initial: AssistantMessage, request
             search: initial.search ?? false,
             title: titleRequests.has(controller) && provider.features?.serverTitle === true,
             maxTokens: getMaxOutputTokens(model),
+            ...(initial.reasoningEffort ? { reasoningEffort: initial.reasoningEffort } : {}),
           },
           controller.signal,
         );

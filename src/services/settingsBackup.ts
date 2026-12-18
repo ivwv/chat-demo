@@ -6,6 +6,7 @@ import {
   setLocale,
   setLocation,
   setPromptId,
+  setReasoningEffort,
   setSearch,
   setSiderCollapsed,
   setSystemPrompt,
@@ -16,6 +17,7 @@ import {
   useSettings,
   type ThemePreference,
 } from './settings.js'
+import { isReasoningEffort } from './api/types.js'
 
 const PROVIDERS_KEY = 'chat-demo:providers'
 const ACTIVE_KEY = 'chat-demo:active-model'
@@ -57,6 +59,7 @@ export const exportSettingsBackup = (): { name: string; blob: Blob } => {
       promptId: settings.promptId,
       thinking: settings.thinking,
       search: settings.search,
+      reasoningEffort: settings.reasoningEffort,
       siderCollapsed: settings.siderCollapsed,
       titleModelKey: settings.titleModelKey,
       forceVision: settings.forceVision,
@@ -222,6 +225,9 @@ export const applySettingsBackup = (
   }
   if (typeof settings.search === 'boolean') {
     setSearch(settings.search)
+  }
+  if (settings.reasoningEffort === null || isReasoningEffort(settings.reasoningEffort)) {
+    setReasoningEffort(settings.reasoningEffort)
   }
   if (typeof settings.siderCollapsed === 'boolean') {
     setSiderCollapsed(settings.siderCollapsed)

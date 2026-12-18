@@ -2,7 +2,12 @@ import { normalizeBaseUrl, type ProviderConfig } from '../../providers/types.js'
 import { ApiError, providerHeaders, providerUrl, readErrorResponse, request } from '../client.js'
 import { readMessageEvent } from '../parseEvent.js'
 import { readServerSentEvents } from '../sse.js'
-import type { CreateMessageRequest, MessageParam, MessageStreamEvent } from '../types.js'
+import type {
+  CreateMessageRequest,
+  MessageParam,
+  MessageStreamEvent,
+  ReasoningEffort,
+} from '../types.js'
 
 /** 一轮对话的输入：与具体协议无关，由各适配器翻译成自己的请求体 */
 export type ChatRequest = {
@@ -12,6 +17,8 @@ export type ChatRequest = {
   search: boolean
   /** 请求服务端顺带生成会话标题（仅声明了 serverTitle 的服务商） */
   title?: boolean
+  /** 标准 reasoning_effort 取值；设置后原样写入请求体，由接口决定是否支持 */
+  reasoningEffort?: ReasoningEffort
   maxTokens?: number
 }
 
@@ -54,6 +61,9 @@ export const buildAnthropicBody = (
   }
   if (req.title && provider.features?.serverTitle) {
     body.title = { enabled: true }
+  }
+  if (req.reasoningEffort) {
+    body.reasoning_effort = req.reasoningEffort
   }
   const maxTokens = native ? (req.maxTokens ?? NATIVE_MAX_TOKENS) : req.maxTokens
   if (req.thinking) {

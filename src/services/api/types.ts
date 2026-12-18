@@ -190,12 +190,22 @@ export type DeepseekReadUrlTool = {
   name: 'deepseek_read_url'
 }
 
+/** 标准 reasoning_effort 取值；是否支持由服务商与模型决定 */
+export type ReasoningEffort = 'low' | 'medium' | 'high'
+
+export const REASONING_EFFORTS: readonly ReasoningEffort[] = ['low', 'medium', 'high']
+
+export const isReasoningEffort = (value: unknown): value is ReasoningEffort =>
+  value === 'low' || value === 'medium' || value === 'high'
+
 export type CreateMessageRequest = {
   model: string
   system: string
   messages: MessageParam[]
   /** Anthropic 原生需要 budget_tokens 且 max_tokens 必须大于它；DeepSeek 兼容实现只认 type */
   thinking?: { type: 'enabled' | 'disabled'; budget_tokens?: number }
+  /** 标准思考程度参数，原样交给接口判断是否支持 */
+  reasoning_effort?: ReasoningEffort
   tools?: (DeepseekWebSearchTool | DeepseekReadUrlTool)[]
   safety_check?: { level: 'high' }
   title?: { enabled: boolean }

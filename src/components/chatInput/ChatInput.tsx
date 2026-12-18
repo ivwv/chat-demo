@@ -39,13 +39,14 @@ import { ACCEPT, PASTE_AS_FILE_TOKENS, useUploads } from '../../services/attachm
 import { estimateTokens } from '../../utils/tokens.js'
 import { DraftAttachments } from './DraftAttachments.js'
 import { PromptPicker } from './PromptPicker.js'
+import { ReasoningEffortPicker } from './ReasoningEffortPicker.js'
 import { useVoiceInput } from './useVoiceInput.js'
 import { VoiceButton } from './VoiceButton.js'
 import { Spectrum } from './Spectrum.js'
 import { useTranslate } from '../../i18n/index.js'
 import styles from './ChatInput.module.css'
 
-/** 输入框：自适应高度的文本框 + 文件 + 深度思考、智能搜索与提示词切换 + 语音输入 + 发送 / 停止 */
+/** 输入框：自适应高度的文本框 + 文件 + 深度思考、智能搜索、推理强度与提示词切换 + 语音输入 + 发送 / 停止 */
 export const ChatInput = memo(function ChatInput({ sessionId }: { sessionId: string | null }) {
   // 切换目标时释放录音、转写和 DOM 状态；文字与附件由草稿服务保留。
   return <Input key={sessionId === null ? 'new' : `session:${sessionId}`} sessionId={sessionId} />
@@ -306,6 +307,7 @@ const Input = ({ sessionId }: { sessionId: string | null }) => {
               <span className={styles.toggleLabel}>{t('search')}</span>
             </button>
           </Tooltip>
+          <ReasoningEffortPicker labelClassName={styles.toggleLabel} />
           <PromptPicker labelClassName={styles.toggleLabel} />
         </div>
         <div className={styles.right}>

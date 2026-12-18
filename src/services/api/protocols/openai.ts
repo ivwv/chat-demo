@@ -144,6 +144,7 @@ const buildBody = (provider: ProviderConfig, model: string, req: ChatRequest) =>
   messages: toOpenAIMessages(req.system, req.messages),
   stream: true,
   ...(provider.features?.usageChunk ? { stream_options: { include_usage: true } } : {}),
+  ...(req.reasoningEffort ? { reasoning_effort: req.reasoningEffort } : {}),
   ...(req.maxTokens ? { max_tokens: req.maxTokens } : {}),
   ...provider.extraBody,
 })
