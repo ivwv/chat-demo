@@ -66,6 +66,12 @@ const normalizeModel = (value: unknown): ModelConfig | null => {
     return null;
   }
   const id = value.id.trim();
+  const positiveInt = (item: unknown): number | undefined =>
+    typeof item === "number" && Number.isFinite(item) && item > 0
+      ? Math.floor(item)
+      : undefined;
+  const contextWindow = positiveInt(value.contextWindow);
+  const maxOutputTokens = positiveInt(value.maxOutputTokens);
   const caps = isRecord(value.capabilities) ? value.capabilities : undefined;
   const capabilities: ModelConfig["capabilities"] = {};
   if (typeof caps?.vision === "boolean") {
@@ -83,6 +89,8 @@ const normalizeModel = (value: unknown): ModelConfig | null => {
   return {
     id,
     label: typeof value.label === "string" && value.label.trim() ? value.label.trim() : id,
+    ...(contextWindow ? { contextWindow } : {}),
+    ...(maxOutputTokens ? { maxOutputTokens } : {}),
     ...(Object.keys(capabilities).length > 0 ? { capabilities } : {}),
   };
 };

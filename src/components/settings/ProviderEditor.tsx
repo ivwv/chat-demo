@@ -76,6 +76,17 @@ const splitModelIds = (text: string) =>
     .map((item) => item.trim())
     .filter(Boolean)
 
+/** 模型上限支持纯数字或 K / M 后缀（如 128000、128K、1M），非法输入返回 undefined */
+const parseModelLimit = (text: string): number | undefined => {
+  const match = /^(\d+)\s*([km]?)$/i.exec(text.trim())
+  if (!match) {
+    return undefined
+  }
+  const unit = match[2].toLowerCase()
+  const value = Number(match[1]) * (unit === 'm' ? 1_000_000 : unit === 'k' ? 1_000 : 1)
+  return value > 0 && Number.isSafeInteger(value) ? value : undefined
+}
+
 /** 编辑单个服务商：基础字段 + 模型列表 + 兼容选项，保存前做完整校验 */
 export const ProviderEditor = ({
   initial,
@@ -103,6 +114,36 @@ export const ProviderEditor = ({
 
   const setFeature = (key: keyof ProviderFeatures, value: boolean) =>
     setForm((current) => ({ ...current, features: { ...current.features, [key]: value } }))
+
+  /** 模型上限只接受正整数（可带 K / M 后缀），清空或非法输入则回落到默认值 */
+  const setModelLimit = (
+    modelId: string,
+    key: 'contextWindow' | 'maxOutputTokens',
+    raw: string
+  ) => {
+    const value = parseModelLimit(raw)
+    setForm((current) => ({
+      ...current,
+      models: current.models.map((item) => {
+        if (item.id !== modelId) {
+          return item
+        }
+        const next = { ...item }
+        if (value) {
+          if (key === 'contextWindow') {
+            next.contextWindow = value
+          } else {
+            next.maxOutputTokens = value
+          }
+        } else if (key === 'contextWindow') {
+          delete next.contextWindow
+        } else {
+          delete next.maxOutputTokens
+        }
+        return next
+      }),
+    }))
+  }
 
   /** 用当前表单值拼一个临时配置，供测试连接与能力推断使用 */
   const toConfig = (): ProviderConfig => {
@@ -350,6 +391,37 @@ export const ProviderEditor = ({
                   <div key={item.id} className={styles.modelRow}>
                     <span className={styles.modelName}>{item.id}</span>
                     <span className={styles.modelCaps}>{tags.join(' · ')}</span>
+                    <label
+                      className={styles.modelLimit}
+                      title={t('providerModelContextWindowHint')}
+                    >
+                      <span>{t('providerModelContextWindow')}</span>
+                      <input
+                        className={styles.limitInput}
+                        inputMode="numeric"
+                        value={item.contextWindow ?? ''}
+                        placeholder="1M"
+                        spellCheck={false}
+                        autoComplete="off"
+                        onChange={(event) =>
+                          setModelLimit(item.id, 'contextWindow', event.target.value)
+                        }
+                      />
+                    </label>
+                    <label className={styles.modelLimit} title={t('providerModelMaxOutputHint')}>
+                      <span>{t('providerModelMaxOutput')}</span>
+                      <input
+                        className={styles.limitInput}
+                        inputMode="numeric"
+                        value={item.maxOutputTokens ?? ''}
+                        placeholder="128K"
+                        spellCheck={false}
+                        autoComplete="off"
+                        onChange={(event) =>
+                          setModelLimit(item.id, 'maxOutputTokens', event.target.value)
+                        }
+                      />
+                    </label>
                     <IconButton
                       icon={<IconTrashOutline16 />}
                       tooltip={t('delete')}
@@ -365,6 +437,7 @@ export const ProviderEditor = ({
               })
             )}
           </div>
+          <span className={styles.hint}>{t('providerModelLimitsHint')}</span>
           <div className={styles.fieldRow}>
             <input
               className={styles.input}

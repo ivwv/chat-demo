@@ -9,3 +9,7 @@
   white-space: nowrap;
   user-select: none;
 }
+
+.usageOver {
+  color: var(--dsw-alias-state-error-primary);
+}

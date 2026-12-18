@@ -24,7 +24,21 @@ export type ModelConfig = {
   id: string
   label: string
   capabilities?: Partial<ModelCapabilities>
+  /** 上下文窗口（tokens），留空使用 DEFAULT_CONTEXT_WINDOW */
+  contextWindow?: number
+  /** 单次回复的最大输出（max_tokens），留空使用 DEFAULT_MAX_OUTPUT_TOKENS */
+  maxOutputTokens?: number
 }
+
+/** 模型未单独配置时的上下文窗口与单次最大输出 */
+export const DEFAULT_CONTEXT_WINDOW = 1_000_000
+export const DEFAULT_MAX_OUTPUT_TOKENS = 128_000
+
+export const getContextWindow = (model: ModelConfig): number =>
+  model.contextWindow ?? DEFAULT_CONTEXT_WINDOW
+
+export const getMaxOutputTokens = (model: ModelConfig): number =>
+  model.maxOutputTokens ?? DEFAULT_MAX_OUTPUT_TOKENS
 
 /**
  * 服务商级别的附加能力，全部默认关闭：

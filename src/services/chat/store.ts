@@ -13,7 +13,12 @@ import {
   useUploads,
 } from "../attachments.js";
 import { getActiveSelection, resolveSelection } from "../providers/store.js";
-import { getModelCapabilities, type ModelConfig, type ProviderConfig } from "../providers/types.js";
+import {
+  getMaxOutputTokens,
+  getModelCapabilities,
+  type ModelConfig,
+  type ProviderConfig,
+} from "../providers/types.js";
 import { getPromptContent } from "../prompts.js";
 import { useSettings } from "../settings.js";
 import { appendBranch, getVisibleMessages, normalizeSession, selectVersion } from "./branches.js";
@@ -862,15 +867,9 @@ export const editMessage = (sessionId: string, messageId: string, content: strin
     ...appendBranch(s, path[index - 1]?.id ?? null, [question, reply]),
     updatedAt: Date.now(),
   }));
-  const title = event.delta.title.trim();
-  updateSession(sessionId, (session) => (session.title ? session : { ...session, title }));
-  titleRequests.delete(controller);
-  emitLocalMutation({
-    type: "session-renamed",
-    sessionId,
-    title,
-    updatedAt: Date.now(),
-  });
+  persist(sessionId);
+  void streamReply(sessionId, reply, { history: path.slice(0, index), question });
+  return true;
 };
 
 export const selectMessageVersion = (sessionId: string, messageId: string) => {
@@ -1302,6 +1301,7 @@ const streamReply = async (sessionId: string, initial: AssistantMessage, request
             thinking: initial.thinking ?? false,
             search: initial.search ?? false,
             title: titleRequests.has(controller) && provider.features?.serverTitle === true,
+            maxTokens: getMaxOutputTokens(model),
           },
           controller.signal,
         );

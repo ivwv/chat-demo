@@ -165,6 +165,14 @@ export const zh = {
   providerCapVision: "图像",
   providerCapThinking: "思考",
   providerCapSearch: "联网",
+  providerModelLimitsHint:
+    "每个模型可单独设置上下文窗口与最大输出（tokens，支持 128K / 1M 写法），留空使用默认 1M / 128K；超过模型真实上限会被服务端拒绝",
+  providerModelContextWindow: "上下文",
+  providerModelMaxOutput: "输出",
+  providerModelContextWindowHint:
+    "上下文窗口，留空默认 1M（1000000 tokens），用于用量展示与超限提示",
+  providerModelMaxOutputHint:
+    "单次回复最大输出（max_tokens），留空默认 128K（128000 tokens）",
   providerAdvanced: "高级设置",
   providerModelsUrl: "模型列表地址",
   providerModelsUrlHint: "留空则使用「接口地址 + /models」；兼容端点没有该接口时需要单独指定",
@@ -297,9 +305,9 @@ export const zh = {
   messageStatDuration: "用时 {seconds}s",
   messageStatTitle:
     "模型 {model}\n输入 {input} · 输出 {output}\n缓存读取 {cacheRead} · 缓存写入 {cacheWrite}\n用时 {seconds} 秒 · 平均 {speed} tok/s",
-  sessionUsage: "上下文 {count} tokens",
+  sessionUsage: "上下文 {count} / {max} tokens",
   sessionUsageTitle:
-    "当前上下文：输入 {input} · 输出 {output}；累计消耗：输入 {totalInput} · 输出 {totalOutput} · 缓存 {cache}",
+    "当前上下文：输入 {input} · 输出 {output}（窗口 {limit}）；累计消耗：输入 {totalInput} · 输出 {totalOutput} · 缓存 {cache}",
   deactivatedSearchTooltip: "按需搜索网页",
   search: "智能搜索",
   uploadFile: "上传文件",

@@ -175,6 +175,14 @@ export const en = {
   providerCapVision: "Vision",
   providerCapThinking: "Reasoning",
   providerCapSearch: "Search",
+  providerModelLimitsHint:
+    "Context window and max output per model (tokens; supports 128K / 1M). Leave blank for the defaults 1M / 128K; values above the model's real limit are rejected by the server.",
+  providerModelContextWindow: "Context",
+  providerModelMaxOutput: "Output",
+  providerModelContextWindowHint:
+    "Context window. Defaults to 1M (1000000 tokens) when blank; used for usage display and overflow hints.",
+  providerModelMaxOutputHint:
+    "Max output per reply (max_tokens). Defaults to 128K (128000 tokens) when blank.",
   providerAdvanced: "Advanced",
   providerModelsUrl: "Models endpoint",
   providerModelsUrlHint:
@@ -313,9 +321,9 @@ export const en = {
   messageStatDuration: "took {seconds}s",
   messageStatTitle:
     "Model {model}\nInput {input} · Output {output}\nCache read {cacheRead} · Cache write {cacheWrite}\nTook {seconds}s · {speed} tok/s average",
-  sessionUsage: "{count} tokens in context",
+  sessionUsage: "{count} / {max} tokens in context",
   sessionUsageTitle:
-    "Context: input {input} · output {output}; Total used: input {totalInput} · output {totalOutput} · cached {cache}",
+    "Context: input {input} · output {output} (window {limit}); Total used: input {totalInput} · output {totalOutput} · cached {cache}",
   deactivatedSearchTooltip: "Search the web when necessary",
   search: "Search",
   uploadFile: "Upload files",

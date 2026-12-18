@@ -15,9 +15,10 @@ export type ChatRequest = {
   maxTokens?: number
 }
 
-/** Anthropic 官方接口需要 max_tokens，且思考预算必须小于它 */
+/** Anthropic 官方接口需要 max_tokens，且思考预算必须小于它；未指定时用保守默认 */
 const NATIVE_MAX_TOKENS = 8192
 const NATIVE_THINKING_BUDGET = 4096
+const MIN_THINKING_BUDGET = 1024
 
 /** 官方接口与第三方兼容实现的差异集中在少数几个字段上 */
 const isNativeAnthropic = (provider: ProviderConfig) =>
@@ -54,18 +55,23 @@ export const buildAnthropicBody = (
   if (req.title && provider.features?.serverTitle) {
     body.title = { enabled: true }
   }
+  const maxTokens = native ? (req.maxTokens ?? NATIVE_MAX_TOKENS) : req.maxTokens
   if (req.thinking) {
-    body.thinking = native
-      ? { type: 'enabled', budget_tokens: NATIVE_THINKING_BUDGET }
-      : { type: 'enabled' }
+    if (native) {
+      // 官方接口要求 budget_tokens 小于 max_tokens；留不出最小思考预算时不开启思考
+      const budget = Math.min(NATIVE_THINKING_BUDGET, (maxTokens ?? NATIVE_MAX_TOKENS) - 1)
+      if (budget >= MIN_THINKING_BUDGET) {
+        body.thinking = { type: 'enabled', budget_tokens: budget }
+      }
+    } else {
+      body.thinking = { type: 'enabled' }
+    }
   } else if (!native) {
     // DeepSeek 兼容实现用 disabled 明确关闭；官方老模型不认识该字段，干脆不发
     body.thinking = { type: 'disabled' }
   }
-  if (native) {
-    body.max_tokens = req.maxTokens ?? NATIVE_MAX_TOKENS
-  } else if (req.maxTokens) {
-    body.max_tokens = req.maxTokens
+  if (maxTokens) {
+    body.max_tokens = maxTokens
   }
   return { ...body, ...provider.extraBody }
 }
